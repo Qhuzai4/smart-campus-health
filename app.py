@@ -2,14 +2,20 @@ import streamlit as st
 import joblib
 import pandas as pd
 
+st.set_page_config(page_title="Smart Campus Health", layout="centered")
+
 # Load Model
-try:
+@st.cache_resource
+def load_model():
     model = joblib.load('health_model.pkl')
     features = joblib.load('features.pkl')
-except:
-    st.error("Model files not found. Run the Jupyter Notebook first.")
+    return model, features
 
-st.set_page_config(page_title="Smart Campus Health", layout="centered")
+try:
+    model, features = load_model()
+except Exception as e:
+    st.error(f"Could not load the model files: {type(e).__name__}: {e}")
+    st.stop()
 
 st.title("🏥 Smart Campus: Student Health Monitoring")
 st.write("Enter your daily lifestyle metrics to predict potential burnout or health risks.")
